@@ -1,6 +1,6 @@
 package com.banking.accountservice.application.command;
 
-import com.banking.accountservice.domain.model.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;

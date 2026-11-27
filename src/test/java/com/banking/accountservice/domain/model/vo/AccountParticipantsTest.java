@@ -1,10 +1,11 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.banking.accountservice.domain.exception.AccountRuleViolationException;
 import com.banking.accountservice.domain.exception.RuleViolation;
+import com.banking.accountservice.domain.model.enums.CustomerType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

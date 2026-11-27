@@ -1,5 +1,7 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
+import com.banking.accountservice.domain.model.Amounts;
+import com.banking.accountservice.domain.model.Movement;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;

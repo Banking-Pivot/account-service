@@ -1,7 +1,7 @@
 package com.banking.accountservice.application.query;
 
-import com.banking.accountservice.domain.model.AccountProduct;
-import com.banking.accountservice.domain.model.AccountStatus;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.AccountStatus;
 import java.util.Objects;
 import java.util.UUID;
 

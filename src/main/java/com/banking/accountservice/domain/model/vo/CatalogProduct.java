@@ -1,7 +1,9 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import com.banking.accountservice.domain.exception.AccountRuleViolationException;
 import com.banking.accountservice.domain.exception.RuleViolation;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
 import java.util.Map;
 import java.util.Objects;
 

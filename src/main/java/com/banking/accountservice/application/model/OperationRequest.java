@@ -1,7 +1,7 @@
 package com.banking.accountservice.application.model;
 
 import com.banking.accountservice.domain.model.Amounts;
-import com.banking.accountservice.domain.model.OperationType;
+import com.banking.accountservice.domain.model.enums.OperationType;
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;

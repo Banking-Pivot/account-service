@@ -1,8 +1,8 @@
 package com.banking.accountservice.application.port.out;
 
-import com.banking.accountservice.domain.model.AccountProduct;
-import com.banking.accountservice.domain.model.CurrencyCode;
-import com.banking.accountservice.domain.model.MovementType;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.MovementType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

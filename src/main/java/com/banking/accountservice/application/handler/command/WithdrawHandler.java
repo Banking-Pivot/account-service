@@ -5,7 +5,7 @@ import com.banking.accountservice.application.model.OperationRequest;
 import com.banking.accountservice.application.model.OperationResult;
 import com.banking.accountservice.application.port.in.WithdrawUseCase;
 import com.banking.accountservice.domain.model.Account;
-import com.banking.accountservice.domain.model.OperationType;
+import com.banking.accountservice.domain.model.enums.OperationType;
 import java.util.Objects;
 import reactor.core.publisher.Mono;
 

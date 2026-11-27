@@ -1,5 +1,6 @@
 package com.banking.accountservice.domain.model;
 
+import com.banking.accountservice.domain.model.enums.MovementType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

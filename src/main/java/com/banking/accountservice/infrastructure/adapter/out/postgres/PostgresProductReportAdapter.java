@@ -4,10 +4,10 @@ import static org.springframework.data.relational.core.query.Criteria.where;
 import static org.springframework.data.relational.core.query.Query.query;
 
 import com.banking.accountservice.application.port.out.ProductReportPort;
-import com.banking.accountservice.domain.model.AccountProduct;
 import com.banking.accountservice.domain.model.Amounts;
-import com.banking.accountservice.domain.model.CurrencyCode;
-import com.banking.accountservice.domain.model.MovementType;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.MovementType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

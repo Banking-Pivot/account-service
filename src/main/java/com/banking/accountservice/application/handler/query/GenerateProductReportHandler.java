@@ -5,10 +5,10 @@ import com.banking.accountservice.application.port.in.GenerateProductReportUseCa
 import com.banking.accountservice.application.port.out.ProductReportPort;
 import com.banking.accountservice.application.query.GenerateProductReportQuery;
 import com.banking.accountservice.application.support.BusinessCalendar;
-import com.banking.accountservice.domain.model.AccountProduct;
 import com.banking.accountservice.domain.model.Amounts;
-import com.banking.accountservice.domain.model.CurrencyCode;
-import com.banking.accountservice.domain.model.MovementType;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.MovementType;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;

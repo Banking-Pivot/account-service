@@ -1,9 +1,9 @@
 package com.banking.accountservice.application.model;
 
-import com.banking.accountservice.domain.model.CurrencyCode;
-import com.banking.accountservice.domain.model.OperationType;
-import com.banking.accountservice.domain.model.PostingContext;
-import com.banking.accountservice.domain.model.TransferKind;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.OperationType;
+import com.banking.accountservice.domain.model.enums.TransferKind;
+import com.banking.accountservice.domain.model.vo.PostingContext;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

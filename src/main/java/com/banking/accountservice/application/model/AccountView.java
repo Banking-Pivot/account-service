@@ -1,13 +1,13 @@
 package com.banking.accountservice.application.model;
 
 import com.banking.accountservice.domain.model.Account;
-import com.banking.accountservice.domain.model.AccountProduct;
-import com.banking.accountservice.domain.model.AccountStatus;
-import com.banking.accountservice.domain.model.AccountType;
-import com.banking.accountservice.domain.model.CurrencyCode;
-import com.banking.accountservice.domain.model.CustomerProfile;
-import com.banking.accountservice.domain.model.CustomerType;
-import com.banking.accountservice.domain.model.MonthlyUsage;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.AccountStatus;
+import com.banking.accountservice.domain.model.enums.AccountType;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.CustomerProfile;
+import com.banking.accountservice.domain.model.enums.CustomerType;
+import com.banking.accountservice.domain.model.vo.MonthlyUsage;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

@@ -1,5 +1,7 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
+import com.banking.accountservice.domain.model.enums.CustomerProfile;
+import com.banking.accountservice.domain.model.enums.CustomerType;
 import java.util.Objects;
 import java.util.Set;
 

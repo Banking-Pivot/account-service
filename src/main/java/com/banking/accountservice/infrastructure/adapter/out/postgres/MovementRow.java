@@ -1,7 +1,7 @@
 package com.banking.accountservice.infrastructure.adapter.out.postgres;
 
 import com.banking.accountservice.domain.model.Movement;
-import com.banking.accountservice.domain.model.MovementType;
+import com.banking.accountservice.domain.model.enums.MovementType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;

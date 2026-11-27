@@ -1,6 +1,6 @@
 package com.banking.accountservice.application.model;
 
-import com.banking.accountservice.domain.model.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;

@@ -1,4 +1,4 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.enums;
 
 /**
  * Entry in the account history.

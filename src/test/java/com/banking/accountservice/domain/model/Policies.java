@@ -1,5 +1,15 @@
 package com.banking.accountservice.domain.model;
 
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.CustomerProfile;
+import com.banking.accountservice.domain.model.enums.CustomerType;
+import com.banking.accountservice.domain.model.vo.AccountParticipants;
+import com.banking.accountservice.domain.model.vo.CatalogProduct;
+import com.banking.accountservice.domain.model.vo.OpeningEligibility;
+import com.banking.accountservice.domain.model.vo.PostingContext;
+import com.banking.accountservice.domain.model.vo.ProductEligibility;
+import com.banking.accountservice.domain.model.vo.ProductPolicy;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -9,9 +19,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /** PEN terms equal to the catalog the stub Gateway serves, for domain unit tests. */
-final class Policies {
+public final class Policies {
 
-  static final ProductPolicy SAVINGS =
+  public static final ProductPolicy SAVINGS =
       new ProductPolicy(
           AccountProduct.SAVINGS,
           CurrencyCode.PEN,
@@ -22,7 +32,7 @@ final class Policies {
           money("0"),
           null,
           null);
-  static final ProductPolicy VIP_SAVINGS =
+  public static final ProductPolicy VIP_SAVINGS =
       new ProductPolicy(
           AccountProduct.VIP_SAVINGS,
           CurrencyCode.PEN,
@@ -33,7 +43,7 @@ final class Policies {
           money("0"),
           money("1000"),
           null);
-  static final ProductPolicy CHECKING =
+  public static final ProductPolicy CHECKING =
       new ProductPolicy(
           AccountProduct.CHECKING,
           CurrencyCode.PEN,
@@ -44,7 +54,7 @@ final class Policies {
           money("12.00"),
           null,
           null);
-  static final ProductPolicy SME_CHECKING =
+  public static final ProductPolicy SME_CHECKING =
       new ProductPolicy(
           AccountProduct.SME_CHECKING,
           CurrencyCode.PEN,
@@ -55,7 +65,7 @@ final class Policies {
           money("0"),
           null,
           null);
-  static final ProductPolicy FIXED_TERM =
+  public static final ProductPolicy FIXED_TERM =
       new ProductPolicy(
           AccountProduct.FIXED_TERM,
           CurrencyCode.PEN,
@@ -67,16 +77,16 @@ final class Policies {
           null,
           15);
 
-  static final OpeningEligibility PERSONAL_STANDARD =
+  public static final OpeningEligibility PERSONAL_STANDARD =
       new OpeningEligibility(CustomerType.PERSONAL, CustomerProfile.STANDARD, false);
 
   private Policies() {}
 
-  static BigDecimal money(String value) {
+  public static BigDecimal money(String value) {
     return new BigDecimal(value);
   }
 
-  static PostingContext on(LocalDate businessDate) {
+  public static PostingContext on(LocalDate businessDate) {
     return new PostingContext(
         UUID.randomUUID(),
         businessDate.atTime(15, 0).toInstant(ZoneOffset.UTC),
@@ -85,11 +95,11 @@ final class Policies {
   }
 
   /** The product as the bank offers it, with these terms in every currency. */
-  static CatalogProduct catalog(ProductPolicy policy) {
+  public static CatalogProduct catalog(ProductPolicy policy) {
     return catalog(policy, bankEligibility(policy.product()), true);
   }
 
-  static CatalogProduct catalog(
+  public static CatalogProduct catalog(
       ProductPolicy policy, ProductEligibility eligibility, boolean offered) {
     Map<CurrencyCode, ProductPolicy> policies = new EnumMap<>(CurrencyCode.class);
     for (CurrencyCode currency : CurrencyCode.values()) {
@@ -110,7 +120,7 @@ final class Policies {
   }
 
   /** Who can open each product in the catalog the bank starts with. */
-  static ProductEligibility bankEligibility(AccountProduct product) {
+  public static ProductEligibility bankEligibility(AccountProduct product) {
     return switch (product) {
       case SAVINGS, FIXED_TERM ->
           new ProductEligibility(Set.of(CustomerType.PERSONAL), null, false);
@@ -123,7 +133,7 @@ final class Policies {
     };
   }
 
-  static Account open(
+  public static Account open(
       ProductPolicy policy, OpeningEligibility eligibility, String deposit, LocalDate date) {
     UUID holder = UUID.randomUUID();
     return Account.open(

@@ -1,10 +1,13 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import static com.banking.accountservice.domain.model.Policies.SAVINGS;
 import static com.banking.accountservice.domain.model.Policies.money;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.banking.accountservice.domain.model.Policies;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import org.junit.jupiter.api.Test;

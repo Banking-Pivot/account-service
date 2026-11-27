@@ -1,6 +1,6 @@
 package com.banking.accountservice.application.support;
 
-import com.banking.accountservice.domain.model.PostingContext;
+import com.banking.accountservice.domain.model.vo.PostingContext;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;

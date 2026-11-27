@@ -1,8 +1,8 @@
 package com.banking.accountservice.application.model;
 
-import com.banking.accountservice.domain.model.CurrencyCode;
 import com.banking.accountservice.domain.model.Movement;
-import com.banking.accountservice.domain.model.TransferKind;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.TransferKind;
 import java.math.BigDecimal;
 import java.util.Objects;
 

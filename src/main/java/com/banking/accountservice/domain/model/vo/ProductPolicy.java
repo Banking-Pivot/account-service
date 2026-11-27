@@ -1,5 +1,9 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
+import com.banking.accountservice.domain.model.Amounts;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.AccountType;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;

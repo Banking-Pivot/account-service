@@ -12,7 +12,7 @@ import com.banking.accountservice.application.support.BusinessCalendar;
 import com.banking.accountservice.domain.exception.AccountRuleViolationException;
 import com.banking.accountservice.domain.exception.RuleViolation;
 import com.banking.accountservice.domain.model.Amounts;
-import com.banking.accountservice.domain.model.DailyAverageBalance;
+import com.banking.accountservice.domain.model.vo.DailyAverageBalance;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;

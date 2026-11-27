@@ -2,8 +2,8 @@ package com.banking.accountservice.infrastructure.adapter.out.http;
 
 import com.banking.accountservice.application.model.CustomerSnapshot;
 import com.banking.accountservice.application.port.out.CustomerDirectoryPort;
-import com.banking.accountservice.domain.model.CustomerProfile;
-import com.banking.accountservice.domain.model.CustomerType;
+import com.banking.accountservice.domain.model.enums.CustomerProfile;
+import com.banking.accountservice.domain.model.enums.CustomerType;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;

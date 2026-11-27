@@ -59,8 +59,12 @@ public class AccountRestMapper {
   /** Command to open an account. Missing lists of holders and signers become empty. */
   public OpenAccountCommand toCommand(OpenAccountRequest request) {
     return new OpenAccountCommand(
-        convert(request.getProduct(), com.banking.accountservice.domain.model.AccountProduct.class),
-        convert(request.getCurrency(), com.banking.accountservice.domain.model.CurrencyCode.class),
+        convert(
+            request.getProduct(),
+            com.banking.accountservice.domain.model.enums.AccountProduct.class),
+        convert(
+            request.getCurrency(),
+            com.banking.accountservice.domain.model.enums.CurrencyCode.class),
         request.getPrimaryHolderId(),
         toList(request.getHolderIds()),
         toList(request.getAuthorizedSignerIds()),
@@ -89,8 +93,8 @@ public class AccountRestMapper {
     return new ListAccountsQuery(
         PageRequest.of(page, size),
         customerId,
-        convert(product, com.banking.accountservice.domain.model.AccountProduct.class),
-        convert(status, com.banking.accountservice.domain.model.AccountStatus.class));
+        convert(product, com.banking.accountservice.domain.model.enums.AccountProduct.class),
+        convert(status, com.banking.accountservice.domain.model.enums.AccountStatus.class));
   }
 
   /** The account resource, with its instants in UTC. */

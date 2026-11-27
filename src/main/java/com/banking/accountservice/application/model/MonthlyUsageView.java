@@ -1,7 +1,7 @@
 package com.banking.accountservice.application.model;
 
-import com.banking.accountservice.domain.model.MonthlyUsage;
-import com.banking.accountservice.domain.model.ProductPolicy;
+import com.banking.accountservice.domain.model.vo.MonthlyUsage;
+import com.banking.accountservice.domain.model.vo.ProductPolicy;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 

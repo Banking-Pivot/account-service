@@ -1,4 +1,4 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.enums;
 
 /**
  * Monetary operation recorded under an operation ID. OPENING_DEPOSIT is created by the service;

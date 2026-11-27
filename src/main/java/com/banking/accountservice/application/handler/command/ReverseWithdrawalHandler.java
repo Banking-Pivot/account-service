@@ -8,7 +8,7 @@ import com.banking.accountservice.application.port.in.ReverseWithdrawalUseCase;
 import com.banking.accountservice.application.port.out.OperationLogPort;
 import com.banking.accountservice.domain.exception.AccountRuleViolationException;
 import com.banking.accountservice.domain.exception.RuleViolation;
-import com.banking.accountservice.domain.model.OperationType;
+import com.banking.accountservice.domain.model.enums.OperationType;
 import java.util.Objects;
 import reactor.core.publisher.Mono;
 

@@ -1,4 +1,4 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import static com.banking.accountservice.domain.model.Policies.PERSONAL_STANDARD;
 import static com.banking.accountservice.domain.model.Policies.SAVINGS;
@@ -11,6 +11,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.banking.accountservice.domain.exception.AccountRuleViolationException;
 import com.banking.accountservice.domain.exception.RuleViolation;
+import com.banking.accountservice.domain.model.Account;
+import com.banking.accountservice.domain.model.enums.AccountProduct;
+import com.banking.accountservice.domain.model.enums.CurrencyCode;
+import com.banking.accountservice.domain.model.enums.CustomerProfile;
+import com.banking.accountservice.domain.model.enums.CustomerType;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Set;

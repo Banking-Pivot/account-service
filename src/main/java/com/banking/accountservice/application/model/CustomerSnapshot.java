@@ -1,7 +1,7 @@
 package com.banking.accountservice.application.model;
 
-import com.banking.accountservice.domain.model.CustomerProfile;
-import com.banking.accountservice.domain.model.CustomerType;
+import com.banking.accountservice.domain.model.enums.CustomerProfile;
+import com.banking.accountservice.domain.model.enums.CustomerType;
 import java.util.Objects;
 import java.util.UUID;
 

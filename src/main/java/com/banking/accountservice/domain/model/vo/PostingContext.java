@@ -1,4 +1,4 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import java.time.Instant;
 import java.time.LocalDate;

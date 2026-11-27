@@ -17,10 +17,10 @@ import com.banking.accountservice.domain.exception.AccountRuleViolationException
 import com.banking.accountservice.domain.exception.RuleViolation;
 import com.banking.accountservice.domain.model.Account;
 import com.banking.accountservice.domain.model.Movement;
-import com.banking.accountservice.domain.model.OperationType;
-import com.banking.accountservice.domain.model.PostingContext;
-import com.banking.accountservice.domain.model.ProductPolicy;
-import com.banking.accountservice.domain.model.TransferKind;
+import com.banking.accountservice.domain.model.enums.OperationType;
+import com.banking.accountservice.domain.model.enums.TransferKind;
+import com.banking.accountservice.domain.model.vo.PostingContext;
+import com.banking.accountservice.domain.model.vo.ProductPolicy;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

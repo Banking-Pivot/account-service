@@ -1,7 +1,8 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import com.banking.accountservice.domain.exception.AccountRuleViolationException;
 import com.banking.accountservice.domain.exception.RuleViolation;
+import com.banking.accountservice.domain.model.enums.CustomerType;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;

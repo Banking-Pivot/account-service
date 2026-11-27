@@ -10,7 +10,7 @@ import com.banking.accountservice.application.port.out.TransactionPort;
 import com.banking.accountservice.application.support.BusinessCalendar;
 import com.banking.accountservice.domain.exception.AccountClosedException;
 import com.banking.accountservice.domain.model.Account;
-import com.banking.accountservice.domain.model.AccountParticipants;
+import com.banking.accountservice.domain.model.vo.AccountParticipants;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;

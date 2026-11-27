@@ -1,4 +1,4 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.enums;
 
 /**
  * Products this service operates. The name is the product code in the catalog of Product Service,

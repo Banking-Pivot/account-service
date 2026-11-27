@@ -4,8 +4,8 @@ import static org.springframework.data.relational.core.query.Criteria.where;
 import static org.springframework.data.relational.core.query.Query.query;
 
 import com.banking.accountservice.domain.model.Account;
-import com.banking.accountservice.domain.model.AccountParticipants;
-import com.banking.accountservice.domain.model.MonthlyUsage;
+import com.banking.accountservice.domain.model.vo.AccountParticipants;
+import com.banking.accountservice.domain.model.vo.MonthlyUsage;
 import java.time.YearMonth;
 import java.util.Collection;
 import java.util.List;

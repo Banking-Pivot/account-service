@@ -46,35 +46,35 @@ class AccountRestMapperTest {
   @Test
   void everyDomainValueExistsInTheContract() {
     assertSameNames(
-        com.banking.accountservice.domain.model.AccountProduct.class,
+        com.banking.accountservice.domain.model.enums.AccountProduct.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.AccountProduct
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.AccountType.class,
+        com.banking.accountservice.domain.model.enums.AccountType.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.AccountType
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.AccountStatus.class,
+        com.banking.accountservice.domain.model.enums.AccountStatus.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.AccountStatus
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.CurrencyCode.class,
+        com.banking.accountservice.domain.model.enums.CurrencyCode.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.CurrencyCode
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.CustomerType.class,
+        com.banking.accountservice.domain.model.enums.CustomerType.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.CustomerType
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.CustomerProfile.class,
+        com.banking.accountservice.domain.model.enums.CustomerProfile.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.CustomerProfile
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.TransferKind.class,
+        com.banking.accountservice.domain.model.enums.TransferKind.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.TransferKind
             .class);
     assertSameNames(
-        com.banking.accountservice.domain.model.MovementType.class,
+        com.banking.accountservice.domain.model.enums.MovementType.class,
         com.banking.accountservice.infrastructure.adapter.in.rest.generated.model.MovementType
             .class);
     // OPENING_DEPOSIT is created by the service and never answered as an operation.

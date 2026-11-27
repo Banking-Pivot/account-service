@@ -1,8 +1,10 @@
-package com.banking.accountservice.domain.model;
+package com.banking.accountservice.domain.model.vo;
 
 import static com.banking.accountservice.domain.model.Policies.money;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.banking.accountservice.domain.model.Movement;
+import com.banking.accountservice.domain.model.enums.MovementType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
