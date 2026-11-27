@@ -6,7 +6,9 @@ info:
     API for bank accounts: opening, maintenance, logical closing, deposits, withdrawals,
     transfers inside the bank, balances, movement history and product reports.
 
-    Products and the customers that can open them:
+    Products and the customers that can open them, as the bank starts with them. Who can open
+    each product and its fees, limits and minimum amounts belong to the catalog of Product
+    Service: this API reads them for every operation, so a change there applies to the next one.
     - SAVINGS: PERSONAL customers. No maintenance fee; monthly movement limit.
     - VIP_SAVINGS: PERSONAL customers with the VIP profile and an active credit card when
       the account is opened. Requires a minimum monthly average daily balance.
@@ -20,10 +22,14 @@ info:
     ACTIVE checking account and any number of fixed-term accounts. A BUSINESS customer can
     hold any number of checking accounts.
 
+    A customer with overdue debt in a credit product of the bank (a credit that Credit Service
+    lists as overdue) cannot open an account until the debt is paid (OVERDUE_DEBT).
+
     Every account has a monthly quota of free movements. Movements beyond the quota pay the
     configured movement fee. Savings and fixed-term accounts also have a hard monthly limit
     that rejects further movements. Months, days and the fixed-term operation day follow the
-    configured business time zone. Fees, limits and minimum amounts come from the Config Server.
+    configured business time zone. A product the bank retires in the catalog cannot be opened
+    again (PRODUCT_NOT_AVAILABLE); its accounts keep operating under its terms.
 
     Amounts use the account currency with at most two decimals. Instants are UTC.
 servers:
@@ -36,7 +42,7 @@ tags:
   - name: Reports
     description: Aggregated reports by product.
 paths:
-  /accounts:
+  /api/v1/accounts:
     post:
       tags: [Accounts]
       operationId: openAccount
@@ -44,9 +50,15 @@ paths:
       description: |
         Opens an ACTIVE account with a server-generated UUID after checking, through the API
         Gateway, that the primary holder exists and is ACTIVE, that the customer type and
-        profile allow the product and, for VIP_SAVINGS and SME_CHECKING, that the customer has
-        an active credit card. Every other holder and authorized signer must also be an ACTIVE
-        customer.
+        profile allow the product, that the primary holder has no overdue debt in a credit
+        product and, for VIP_SAVINGS and SME_CHECKING, that the customer has an active credit
+        card. Every other holder and authorized signer must also be an ACTIVE customer.
+
+        The checks run in that order, with the other holders and signers before the overdue
+        debt. Credit Service is asked about the overdue debt of the primary holder only, with
+        `GET /api/v1/credits?customerId={primaryHolderId}&overdue=true&size=1`: any credit in
+        the answer refuses the opening with 422 OVERDUE_DEBT. When Credit Service gives no
+        valid answer the opening is refused with 503, never opened without the check.
 
         The initial deposit must reach the product opening minimum, which can be zero. A
         positive initial deposit is recorded as an OPENING_DEPOSIT movement and does not use
@@ -89,7 +101,7 @@ paths:
               description: URI of the opened account.
               schema:
                 type: string
-              example: /accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+              example: /api/v1/accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
             ETag:
               $ref: '#/components/headers/AccountETag'
           content:
@@ -108,11 +120,34 @@ paths:
                 code: PERSONAL_ACCOUNT_ALREADY_EXISTS
                 message: The customer already has an active account of this type.
                 timestamp: '2026-11-06T15:00:00Z'
-                path: /accounts
+                path: /api/v1/accounts
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          $ref: '#/components/responses/BusinessRuleViolation'
+          description: |
+            Well-formed request that breaks a rule of the opening. The code identifies the rule:
+            CUSTOMER_NOT_FOUND, CUSTOMER_INACTIVE, PRODUCT_NOT_ALLOWED, PRODUCT_NOT_AVAILABLE,
+            INVALID_PARTICIPANTS, OVERDUE_DEBT, CREDIT_CARD_REQUIRED, OPENING_MINIMUM_NOT_MET,
+            INVALID_AMOUNT.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                overdueDebt:
+                  summary: The primary holder has overdue debt in a credit product
+                  value:
+                    code: OVERDUE_DEBT
+                    message: Customer 6bd651ef-1a2c-4e9a-b6cd-17d569fa8f44 has overdue debt in a credit product.
+                    timestamp: '2026-11-26T15:00:00Z'
+                    path: /api/v1/accounts
+                creditCardRequired:
+                  summary: The product requires an active credit card
+                  value:
+                    code: CREDIT_CARD_REQUIRED
+                    message: VIP_SAVINGS requires an active credit card with the bank.
+                    timestamp: '2026-11-26T15:00:00Z'
+                    path: /api/v1/accounts
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -153,7 +188,7 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}:
+  /api/v1/accounts/{accountId}:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     get:
@@ -261,7 +296,7 @@ paths:
           $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}/balance:
+  /api/v1/accounts/{accountId}/balance:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     get:
@@ -285,7 +320,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}/daily-average-balance:
+        '503':
+          $ref: '#/components/responses/DependencyUnavailable'
+  /api/v1/accounts/{accountId}/daily-average-balance:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     get:
@@ -325,7 +362,9 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}/movements:
+        '503':
+          $ref: '#/components/responses/DependencyUnavailable'
+  /api/v1/accounts/{accountId}/movements:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     get:
@@ -364,7 +403,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}/deposits:
+  /api/v1/accounts/{accountId}/deposits:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     post:
@@ -401,7 +440,9 @@ paths:
           $ref: '#/components/responses/BusinessRuleViolation'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}/withdrawals:
+        '503':
+          $ref: '#/components/responses/DependencyUnavailable'
+  /api/v1/accounts/{accountId}/withdrawals:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     post:
@@ -438,7 +479,9 @@ paths:
           $ref: '#/components/responses/BusinessRuleViolation'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/{accountId}/transfers:
+        '503':
+          $ref: '#/components/responses/DependencyUnavailable'
+  /api/v1/accounts/{accountId}/transfers:
     parameters:
       - $ref: '#/components/parameters/AccountId'
     post:
@@ -484,7 +527,9 @@ paths:
           $ref: '#/components/responses/BusinessRuleViolation'
         '500':
           $ref: '#/components/responses/InternalError'
-  /accounts/reports/products:
+        '503':
+          $ref: '#/components/responses/DependencyUnavailable'
+  /api/v1/accounts/reports/products:
     get:
       tags: [Reports]
       operationId: getProductReport
@@ -611,7 +656,7 @@ components:
             code: OPERATION_ID_CONFLICT
             message: The operationId was already used with different data.
             timestamp: '2026-11-06T15:00:00Z'
-            path: /accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/transfers
+            path: /api/v1/accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/transfers
     AccountClosed:
       description: The account is CLOSED (ACCOUNT_CLOSED).
       content:
@@ -628,7 +673,7 @@ components:
             code: INVALID_REQUEST
             message: 'Invalid or missing fields: amount.'
             timestamp: '2026-11-06T15:00:00Z'
-            path: /accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/withdrawals
+            path: /api/v1/accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/withdrawals
     NotFound:
       description: The account in the path does not exist (ACCOUNT_NOT_FOUND).
       content:
@@ -650,7 +695,8 @@ components:
     BusinessRuleViolation:
       description: |
         Well-formed request that breaks a business rule. The code identifies the rule:
-        CUSTOMER_NOT_FOUND, CUSTOMER_INACTIVE, PRODUCT_NOT_ALLOWED, CREDIT_CARD_REQUIRED,
+        CUSTOMER_NOT_FOUND, CUSTOMER_INACTIVE, PRODUCT_NOT_ALLOWED, PRODUCT_NOT_AVAILABLE,
+        CREDIT_CARD_REQUIRED, OVERDUE_DEBT,
         INVALID_PARTICIPANTS, OPENING_MINIMUM_NOT_MET, INVALID_AMOUNT, INSUFFICIENT_FUNDS,
         MONTHLY_MOVEMENT_LIMIT_REACHED, FIXED_TERM_OPERATION_DAY, CURRENCY_MISMATCH,
         SAME_ACCOUNT_TRANSFER, DESTINATION_ACCOUNT_NOT_FOUND, DESTINATION_ACCOUNT_CLOSED,
@@ -663,7 +709,7 @@ components:
             code: INSUFFICIENT_FUNDS
             message: The balance does not cover the amount and the fee.
             timestamp: '2026-11-06T15:00:00Z'
-            path: /accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/withdrawals
+            path: /api/v1/accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b/withdrawals
     PreconditionRequired:
       description: If-Match header is required.
       content:
@@ -672,8 +718,9 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     DependencyUnavailable:
       description: |
-        Customer Service or Credit Service did not answer through the API Gateway within two
-        seconds, failed, or its circuit breaker is open (DEPENDENCY_UNAVAILABLE). Nothing was
+        Customer Service, Credit Service or Product Service did not answer through the API
+        Gateway within two seconds, failed, or its circuit breaker is open
+        (DEPENDENCY_UNAVAILABLE). Nothing was
         written. Retry later. Ineligibility is reported with 422, never with 503.
       content:
         application/json:
@@ -1191,10 +1238,13 @@ components:
           example: '2026-11-06T15:00:00Z'
         path:
           type: string
-          example: /accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
+          example: /api/v1/accounts/3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b
         traceId:
           type: string
-          description: Correlation identifier when tracing is enabled.
+          description: >-
+            Correlation identifier of the request: the X-Correlation-ID header received, or
+            the one generated when it was absent. It is also returned in that header and
+            written in the logs of every service the request reached.
     AccountProduct:
       title: AccountProduct
       type: string
@@ -1234,4 +1284,8 @@ components:
     MovementType:
       title: MovementType
       type: string
-      enum: [OPENING_DEPOSIT, DEPOSIT, WITHDRAWAL, TRANSFER_IN, TRANSFER_OUT]
+      enum: [OPENING_DEPOSIT, DEPOSIT, WITHDRAWAL, TRANSFER_IN, TRANSFER_OUT, REVERSAL]
+      description: >-
+        REVERSAL returns the amount and the fee of a withdrawal made for a payment that could
+        not be completed. It is posted by the bank, charges no fee and does not use the monthly
+        quota.

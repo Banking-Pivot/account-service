@@ -1,9 +1,45 @@
 {
   "info": {
     "name": "account-service - reglas de negocio de cuentas",
-    "description": "Reglas de negocio de account-service, una carpeta por regla: producto según el tipo y perfil del cliente, límites de cuentas personales, tarjeta obligatoria para ahorro VIP y corriente PYME, titulares y firmantes de cuentas empresariales, comisiones y límite mensual, plazo fijo, transferencias idempotentes, cierre y reportes. Todo va por el API Gateway (perfil dev, puerto 8080), que necesita discovery-server, customer-service, account-service y credit-service arriba; ajusta baseUrl si corre en otra dirección. Corre la colección completa y en orden: cada carpeta usa los clientes y cuentas de las anteriores. Cada corrida crea clientes, cuentas y operationId nuevos, así que se puede repetir sobre la misma base.",
+    "description": "Reglas de negocio de account-service, una carpeta por regla: producto según el tipo y perfil del cliente, límites de cuentas personales, tarjeta obligatoria para ahorro VIP y corriente PYME, titulares y firmantes de cuentas empresariales, comisiones y límite mensual, plazo fijo, transferencias idempotentes, cierre, reportes y términos del catálogo de productos. Todo va por el API Gateway (perfil dev, puerto 8080), que necesita discovery-server, customer-service, account-service, credit-service y product-service arriba (account-service lee del catálogo de product-service los términos y la elegibilidad de cada producto); ajusta baseUrl si corre en otra dirección. Corre la colección completa y en orden: cada carpeta usa los clientes y cuentas de las anteriores. Cada corrida crea clientes, cuentas y operationId nuevos, así que se puede repetir sobre la misma base.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const expiresAt = Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0);",
+          "if (!pm.collectionVariables.get('accessToken') || Date.now() > expiresAt) {",
+          "  pm.sendRequest({",
+          "    url: pm.collectionVariables.get('baseUrl') + '/api/v1/auth/login',",
+          "    method: 'POST',",
+          "    header: { 'Content-Type': 'application/json' },",
+          "    body: { mode: 'raw', raw: JSON.stringify({",
+          "      username: pm.collectionVariables.get('username'),",
+          "      password: pm.collectionVariables.get('password') }) }",
+          "  }, (error, response) => {",
+          "    if (error || response.code !== 200) { throw new Error('No se pudo iniciar sesión'); }",
+          "    const body = response.json();",
+          "    pm.collectionVariables.set('accessToken', body.accessToken);",
+          "    pm.collectionVariables.set('accessTokenExpiresAt', Date.now() + (body.expiresIn - 60) * 1000);",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
   "item": [
     {
       "name": "1. Clientes (customer-service)",
@@ -49,7 +85,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/api/v1/customers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PERSONAL\",\n  \"profile\": \"STANDARD\",\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{holderADocument}}\",\n  \"name\": \"Ana Perez\"\n}"
@@ -94,7 +130,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/api/v1/customers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PERSONAL\",\n  \"profile\": \"STANDARD\",\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{holderBDocument}}\",\n  \"name\": \"Bruno Diaz\"\n}"
@@ -139,7 +175,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/api/v1/customers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PERSONAL\",\n  \"profile\": \"VIP\",\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{vipDocument}}\",\n  \"name\": \"Carla Rios\"\n}"
@@ -184,7 +220,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/api/v1/customers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"BUSINESS\",\n  \"profile\": \"SME\",\n  \"documentType\": \"RUC\",\n  \"documentNumber\": \"{{smeDocument}}\",\n  \"name\": \"Comercial Andina SAC\"\n}"
@@ -229,7 +265,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/api/v1/customers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"BUSINESS\",\n  \"profile\": \"STANDARD\",\n  \"documentType\": \"RUC\",\n  \"documentNumber\": \"{{businessDocument}}\",\n  \"name\": \"Inversiones del Sur SA\"\n}"
@@ -274,7 +310,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/api/v1/customers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PERSONAL\",\n  \"profile\": \"STANDARD\",\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{inactiveDocument}}\",\n  \"name\": \"Diego Luna\"\n}"
@@ -302,7 +338,7 @@
                 "value": "\"0\""
               }
             ],
-            "url": "{{baseUrl}}/customers/{{inactiveId}}"
+            "url": "{{baseUrl}}/api/v1/customers/{{inactiveId}}"
           }
         }
       ]
@@ -335,7 +371,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{smeId}}\",\n  \"initialDeposit\": 100\n}"
@@ -366,7 +402,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"FIXED_TERM\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"initialDeposit\": 1000\n}"
@@ -397,7 +433,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"VIP_SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 1500\n}"
@@ -428,7 +464,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SME_CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 0\n}"
@@ -459,7 +495,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SME_CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"initialDeposit\": 0\n}"
@@ -490,7 +526,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{$guid}}\",\n  \"initialDeposit\": 0\n}"
@@ -521,7 +557,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{inactiveId}}\",\n  \"initialDeposit\": 0\n}"
@@ -567,7 +603,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 1000\n}"
@@ -598,7 +634,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SAVINGS\",\n  \"currency\": \"USD\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 100\n}"
@@ -635,7 +671,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 0\n}"
@@ -666,7 +702,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 0\n}"
@@ -697,7 +733,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"FIXED_TERM\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 500\n}"
@@ -734,7 +770,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"FIXED_TERM\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 1000\n}"
@@ -771,7 +807,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"FIXED_TERM\",\n  \"currency\": \"USD\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"initialDeposit\": 300\n}"
@@ -802,7 +838,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"FIXED_TERM\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"holderIds\": [\n    \"{{holderAId}}\",\n    \"{{holderBId}}\"\n  ],\n  \"initialDeposit\": 1000\n}"
@@ -833,7 +869,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"FIXED_TERM\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderAId}}\",\n  \"holderIds\": [\n    \"{{holderAId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{holderBId}}\"\n  ],\n  \"initialDeposit\": 1000\n}"
@@ -870,7 +906,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SAVINGS\",\n  \"currency\": \"USD\",\n  \"primaryHolderId\": \"{{holderBId}}\",\n  \"initialDeposit\": 200\n}"
@@ -907,7 +943,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{holderBId}}\",\n  \"initialDeposit\": 0\n}"
@@ -944,7 +980,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"VIP_SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{vipId}}\",\n  \"initialDeposit\": 1500\n}"
@@ -975,7 +1011,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SME_CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{smeId}}\",\n  \"initialDeposit\": 0\n}"
@@ -1008,7 +1044,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/credits",
+            "url": "{{baseUrl}}/api/v1/credits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"customerId\": \"{{vipId}}\",\n  \"type\": \"CREDIT_CARD\",\n  \"currency\": \"PEN\",\n  \"creditLimit\": 2000,\n  \"paymentDueDay\": 15\n}"
@@ -1041,7 +1077,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/credits",
+            "url": "{{baseUrl}}/api/v1/credits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"customerId\": \"{{smeId}}\",\n  \"type\": \"CREDIT_CARD\",\n  \"currency\": \"PEN\",\n  \"creditLimit\": 5000,\n  \"paymentDueDay\": 20\n}"
@@ -1072,7 +1108,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"VIP_SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{vipId}}\",\n  \"initialDeposit\": 500\n}"
@@ -1109,7 +1145,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"VIP_SAVINGS\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{vipId}}\",\n  \"initialDeposit\": 1500\n}"
@@ -1138,7 +1174,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{vipSavingsId}}/daily-average-balance"
+            "url": "{{baseUrl}}/api/v1/accounts/{{vipSavingsId}}/daily-average-balance"
           }
         },
         {
@@ -1174,7 +1210,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"SME_CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{smeId}}\",\n  \"holderIds\": [\n    \"{{smeId}}\",\n    \"{{businessId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{holderBId}}\"\n  ],\n  \"initialDeposit\": 0\n}"
@@ -1202,7 +1238,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{smeCheckingId}}/balance"
+            "url": "{{baseUrl}}/api/v1/accounts/{{smeCheckingId}}/balance"
           }
         }
       ]
@@ -1241,7 +1277,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"initialDeposit\": 1000\n}"
@@ -1278,7 +1314,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"initialDeposit\": 0\n}"
@@ -1309,7 +1345,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"holderIds\": [\n    \"{{businessId}}\",\n    \"{{holderBId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{holderBId}}\"\n  ],\n  \"initialDeposit\": 0\n}"
@@ -1340,7 +1376,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"holderIds\": [\n    \"{{businessId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{$guid}}\"\n  ],\n  \"initialDeposit\": 0\n}"
@@ -1371,7 +1407,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"holderIds\": [\n    \"{{businessId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{inactiveId}}\"\n  ],\n  \"initialDeposit\": 0\n}"
@@ -1395,7 +1431,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{smeCheckingId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{smeCheckingId}}"
           }
         },
         {
@@ -1422,7 +1458,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{smeCheckingId}}",
+            "url": "{{baseUrl}}/api/v1/accounts/{{smeCheckingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"holderIds\": [\n    \"{{smeId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{holderAId}}\"\n  ]\n}"
@@ -1457,7 +1493,7 @@
                 "value": "{{accountEtag}}"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{smeCheckingId}}",
+            "url": "{{baseUrl}}/api/v1/accounts/{{smeCheckingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"holderIds\": [\n    \"{{businessId}}\"\n  ],\n  \"authorizedSignerIds\": []\n}"
@@ -1495,7 +1531,7 @@
                 "value": "{{accountEtag}}"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{smeCheckingId}}",
+            "url": "{{baseUrl}}/api/v1/accounts/{{smeCheckingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"holderIds\": [\n    \"{{smeId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{holderBId}}\",\n    \"{{holderAId}}\"\n  ]\n}"
@@ -1530,7 +1566,7 @@
                 "value": "{{accountEtag}}"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{smeCheckingId}}",
+            "url": "{{baseUrl}}/api/v1/accounts/{{smeCheckingId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"holderIds\": [\n    \"{{smeId}}\",\n    \"{{businessId}}\"\n  ],\n  \"authorizedSignerIds\": []\n}"
@@ -1567,7 +1603,7 @@
                 "value": "\"0\""
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{savingsAId}}",
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"holderIds\": [\n    \"{{holderAId}}\"\n  ],\n  \"authorizedSignerIds\": [\n    \"{{holderBId}}\"\n  ]\n}"
@@ -1626,7 +1662,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{savingsAId}}/deposits",
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}/deposits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10\n}"
@@ -1659,7 +1695,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{savingsAId}}/balance"
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}/balance"
           }
         },
         {
@@ -1695,7 +1731,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{savingsAId}}/deposits",
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}/deposits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10\n}"
@@ -1735,7 +1771,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{savingsAId}}/withdrawals",
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}/withdrawals",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10\n}"
@@ -1785,7 +1821,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/deposits",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/deposits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 500\n}"
@@ -1827,7 +1863,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/withdrawals",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/withdrawals",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 100\n}"
@@ -1867,7 +1903,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/withdrawals",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/withdrawals",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 1000\n}"
@@ -1907,7 +1943,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/deposits",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/deposits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10.555\n}"
@@ -1952,7 +1988,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{fixedTermAId}}/deposits",
+            "url": "{{baseUrl}}/api/v1/accounts/{{fixedTermAId}}/deposits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 100\n}"
@@ -1994,7 +2030,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{fixedTermAId}}/withdrawals",
+            "url": "{{baseUrl}}/api/v1/accounts/{{fixedTermAId}}/withdrawals",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 50\n}"
@@ -2023,7 +2059,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{fixedTermAId}}/balance"
+            "url": "{{baseUrl}}/api/v1/accounts/{{fixedTermAId}}/balance"
           }
         }
       ]
@@ -2069,7 +2105,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{businessCheckingId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{businessCheckingId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 200,\n  \"destinationAccountId\": \"{{businessChecking2Id}}\",\n  \"description\": \"Fondo de caja\"\n}"
@@ -2112,7 +2148,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{transferOperationId}}\",\n  \"amount\": 150,\n  \"destinationAccountId\": \"{{checkingBId}}\",\n  \"description\": \"Alquiler\"\n}"
@@ -2144,7 +2180,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{transferOperationId}}\",\n  \"amount\": 150,\n  \"destinationAccountId\": \"{{checkingBId}}\",\n  \"description\": \"Alquiler\"\n}"
@@ -2175,7 +2211,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{transferOperationId}}\",\n  \"amount\": 99,\n  \"destinationAccountId\": \"{{checkingBId}}\"\n}"
@@ -2203,7 +2239,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{checkingBId}}/balance"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingBId}}/balance"
           }
         },
         {
@@ -2239,7 +2275,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10,\n  \"destinationAccountId\": \"{{checkingAId}}\"\n}"
@@ -2279,7 +2315,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10,\n  \"destinationAccountId\": \"{{savingsBUsdId}}\"\n}"
@@ -2319,7 +2355,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10,\n  \"destinationAccountId\": \"{{$guid}}\"\n}"
@@ -2359,7 +2395,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 1000,\n  \"destinationAccountId\": \"{{checkingBId}}\"\n}"
@@ -2402,7 +2438,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts",
+            "url": "{{baseUrl}}/api/v1/accounts",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"product\": \"CHECKING\",\n  \"currency\": \"PEN\",\n  \"primaryHolderId\": \"{{businessId}}\",\n  \"initialDeposit\": 0\n}"
@@ -2428,7 +2464,7 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{closedAccountId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{closedAccountId}}"
           }
         },
         {
@@ -2448,7 +2484,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}"
           }
         },
         {
@@ -2475,7 +2511,7 @@
                 "value": "{{accountEtag}}"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}"
           }
         },
         {
@@ -2499,7 +2535,7 @@
                 "value": "\"0\""
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{closedAccountId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{closedAccountId}}"
           }
         },
         {
@@ -2524,7 +2560,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{closedAccountId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{closedAccountId}}"
           }
         },
         {
@@ -2548,7 +2584,7 @@
                 "value": "{{accountEtag}}"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{closedAccountId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{closedAccountId}}"
           }
         },
         {
@@ -2575,7 +2611,7 @@
                 "value": "\"0\""
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{closedAccountId}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{closedAccountId}}"
           }
         },
         {
@@ -2611,7 +2647,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{closedAccountId}}/deposits",
+            "url": "{{baseUrl}}/api/v1/accounts/{{closedAccountId}}/deposits",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10\n}"
@@ -2651,7 +2687,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/accounts/{{businessCheckingId}}/transfers",
+            "url": "{{baseUrl}}/api/v1/accounts/{{businessCheckingId}}/transfers",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"amount\": 10,\n  \"destinationAccountId\": \"{{closedAccountId}}\"\n}"
@@ -2688,7 +2724,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/balance"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/balance"
           }
         },
         {
@@ -2715,7 +2751,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{savingsAId}}/movements?size=10"
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}/movements?size=10"
           }
         },
         {
@@ -2738,7 +2774,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/movements?size=10"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/movements?size=10"
           }
         },
         {
@@ -2770,7 +2806,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/daily-average-balance?period={{futurePeriod}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/daily-average-balance?period={{futurePeriod}}"
           }
         },
         {
@@ -2792,7 +2828,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{checkingAId}}/daily-average-balance?period=2020-01"
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/daily-average-balance?period=2020-01"
           }
         },
         {
@@ -2825,7 +2861,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/reports/products?from={{businessDate}}&to={{businessDate}}"
+            "url": "{{baseUrl}}/api/v1/accounts/reports/products?from={{businessDate}}&to={{businessDate}}"
           }
         },
         {
@@ -2847,7 +2883,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/reports/products?from=2024-01-01&to=2025-12-31"
+            "url": "{{baseUrl}}/api/v1/accounts/reports/products?from=2024-01-01&to=2025-12-31"
           }
         },
         {
@@ -2869,7 +2905,170 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/accounts/{{$guid}}"
+            "url": "{{baseUrl}}/api/v1/accounts/{{$guid}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Términos del catálogo de productos (product-service)",
+      "description": "account-service no guarda comisiones, límites ni mínimos: los pide a product-service por el gateway en cada operación, igual que la elegibilidad de cada producto. Aquí se lee cada producto del catálogo y se comprueba que el saldo de una cuenta suya informa esos mismos términos. Solo consulta: no cambia el catálogo.",
+      "item": [
+        {
+          "name": "84 Términos de ahorro en el catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const product = pm.response.json();",
+                  "pm.test('Producto SAVINGS de la familia SAVINGS', () => {",
+                  "  pm.expect(product.code).to.eql('SAVINGS');",
+                  "  pm.expect(product.family).to.eql('SAVINGS');",
+                  "});",
+                  "pm.collectionVariables.set('catalogSavings', JSON.stringify(product.terms));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/SAVINGS"
+          }
+        },
+        {
+          "name": "85 El ahorro de A usa la cuota, el límite y la comisión del catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const terms = JSON.parse(pm.collectionVariables.get('catalogSavings'));",
+                  "pm.test('Cuota gratuita y límite mensual del catálogo', () => {",
+                  "  pm.expect(body.monthlyUsage.freeMovements).to.eql(terms.freeMonthlyMovements);",
+                  "  pm.expect(body.monthlyUsage.movementLimit).to.eql(terms.monthlyMovementLimit);",
+                  "});",
+                  "pm.test('La comisión del próximo movimiento es cero o la del catálogo', () => {",
+                  "  const expected = body.monthlyUsage.freeMovementsRemaining > 0 ? 0 : terms.movementFee[body.currency];",
+                  "  pm.expect(body.monthlyUsage.nextMovementFee).to.eql(expected);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/accounts/{{savingsAId}}/balance"
+          }
+        },
+        {
+          "name": "86 Términos de cuenta corriente en el catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const product = pm.response.json();",
+                  "pm.test('Producto CHECKING de la familia CHECKING', () => {",
+                  "  pm.expect(product.code).to.eql('CHECKING');",
+                  "  pm.expect(product.family).to.eql('CHECKING');",
+                  "});",
+                  "pm.collectionVariables.set('catalogChecking', JSON.stringify(product.terms));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/CHECKING"
+          }
+        },
+        {
+          "name": "87 La corriente de A usa el mantenimiento del catálogo y no tiene límite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const terms = JSON.parse(pm.collectionVariables.get('catalogChecking'));",
+                  "pm.test('Comisión de mantenimiento del catálogo', () => {",
+                  "  pm.expect(body.monthlyMaintenanceFee).to.eql(terms.monthlyMaintenanceFee[body.currency]);",
+                  "});",
+                  "pm.test('Cuota gratuita del catálogo y sin límite mensual', () => {",
+                  "  pm.expect(body.monthlyUsage.freeMovements).to.eql(terms.freeMonthlyMovements);",
+                  "  pm.expect(body.monthlyUsage.movementLimit == null).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/accounts/{{checkingAId}}/balance"
+          }
+        },
+        {
+          "name": "88 Términos de plazo fijo en el catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const product = pm.response.json();",
+                  "pm.test('Producto FIXED_TERM de la familia FIXED_TERM', () => {",
+                  "  pm.expect(product.code).to.eql('FIXED_TERM');",
+                  "  pm.expect(product.family).to.eql('FIXED_TERM');",
+                  "});",
+                  "pm.collectionVariables.set('catalogFixedTerm', JSON.stringify(product.terms));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/FIXED_TERM"
+          }
+        },
+        {
+          "name": "89 El plazo fijo de A opera el día del mes del catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const terms = JSON.parse(pm.collectionVariables.get('catalogFixedTerm'));",
+                  "pm.test('Día de operación del catálogo y un movimiento al mes', () => {",
+                  "  pm.expect(body.operationDayOfMonth).to.eql(terms.operationDayOfMonth);",
+                  "  pm.expect(body.monthlyUsage.movementLimit).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/accounts/{{fixedTermAId}}/balance"
           }
         }
       ]
@@ -2879,6 +3078,22 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "Admin-dev-2026"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "accessTokenExpiresAt",
+      "value": "0"
     },
     {
       "key": "businessDate",
@@ -2998,6 +3213,18 @@
     },
     {
       "key": "loopIndex",
+      "value": ""
+    },
+    {
+      "key": "catalogSavings",
+      "value": ""
+    },
+    {
+      "key": "catalogChecking",
+      "value": ""
+    },
+    {
+      "key": "catalogFixedTerm",
       "value": ""
     }
   ]

@@ -4,9 +4,10 @@ spring:
 
   # Port, database URLs (R2DBC and Flyway), fees, limits, minimums and the Gateway URL come
   # from the Config Server: banking-config/account-service.yml and account-service-<profile>.yml.
-  # Secrets (the database user and password) come from Vault: secret/account-service and
-  # secret/account-service/<profile>. Where Eureka is comes from banking-config/application.yml:
-  # the service registers there as account-service.
+  # Secrets (the database user and password, and the secret this service presents to
+  # auth-service) come from Vault: secret/account-service and secret/account-service/<profile>.
+  # Where Eureka is comes from banking-config/application.yml: the service registers there as
+  # account-service.
   config:
     import:
       - "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
@@ -26,6 +27,35 @@ spring:
       kv:
         # Read only this service's paths, not the shared secret/application.
         default-context: ""
+
+  # Commands from other services arrive on Kafka and are answered there. Where the broker
+  # is (spring.kafka.bootstrap-servers) comes from the Config Server; the topic names are in
+  # account.messaging. Keys and values travel as text: a value is JSON the service reads and
+  # writes itself.
+  kafka:
+    consumer:
+      group-id: account-service
+      # A group that reads for the first time starts with the oldest command still in the topic.
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      # An answer counts as sent once every in-sync replica has it.
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        # Without a broker, give up on an answer after 5 s instead of a minute; the command is
+        # handled again.
+        max.block.ms: 5000
+    admin:
+      # The topics are created at startup when they are missing. Without a broker the service
+      # waits this long and starts anyway: REST does not depend on Kafka.
+      operation-timeout: 10s
+
+  reactor:
+    # The correlation id of a request reaches the logs of every thread that serves it.
+    context-propagation: auto
 
   jackson:
     # Optional fields of the contract are not nullable: absent means "does not apply"
